@@ -75,17 +75,9 @@ router.post("/login", async (req, res) => {
   }
 });
  
-router.get("/me", async (req, res) => {
+router.get("/me", requireAuth, async (req, res) => {
   try {
-    const header = req.headers.authorization || "";
-    const token = header.startsWith("Bearer ") ? header.slice(7) : null;
- 
-    if (!token) {
-      return res.status(401).json({ message: "Login required" });
-    }
- 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.id).select("-password");
+    const user = await User.findById(req.user.id).select("-password");
  
     if (!user) {
       return res.status(401).json({ message: "User not found" });
@@ -93,7 +85,7 @@ router.get("/me", async (req, res) => {
  
     res.json({ user: publicUser(user) });
   } catch (err) {
-    res.status(401).json({ message: "Invalid or expired token" });
+    res.status(500).json({ message: err. Message });
   }
 });
  
