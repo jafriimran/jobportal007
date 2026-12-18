@@ -3,6 +3,8 @@ import { AuthProvider, useAuth } from './auth/AuthContext'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import EmployerJobs from './pages/EmployerJobs'
+import EmployerJobForm from './pages/EmployerJobForm'
 import './App.css'
 
 function Navigation() {
@@ -18,9 +20,14 @@ function Navigation() {
           Home
         </NavLink>
         {user ? (
-          <button type="button" className="nav-button" onClick={logout}>
-            Log out
-          </button>
+          <>
+            {user.role === 'employer' ? (
+              <NavLink to="/employer/jobs">My jobs</NavLink>
+            ) : null}
+            <button type="button" className="nav-button" onClick={logout}>
+              Log out
+            </button>
+          </>
         ) : (
           <>
             <NavLink to="/login">Log in</NavLink>
@@ -32,6 +39,16 @@ function Navigation() {
   )
 }
 
+function EmployerRoute({ children }) {
+  const { user, loading } = useAuth()
+
+  if (loading) return <p className="status">Checking your session…</p>
+  if (!user) return <Navigate to="/login" replace />
+  if (user.role !== 'employer') return <Navigate to="/" replace />
+
+  return children
+}
+
 function AppRoutes() {
   return (
     <>
@@ -41,6 +58,18 @@ function AppRoutes() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route
+            path="/employer/jobs"
+            element={<EmployerRoute><EmployerJobs /></EmployerRoute>}
+          />
+          <Route
+            path="/employer/jobs/new"
+            element={<EmployerRoute><EmployerJobForm /></EmployerRoute>}
+          />
+          <Route
+            path="/employer/jobs/:id/edit"
+            element={<EmployerRoute><EmployerJobForm /></EmployerRoute>}
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

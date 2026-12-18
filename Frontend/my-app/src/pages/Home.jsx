@@ -31,6 +31,16 @@ export default function Home() {
       <p>
         You are signed in as <strong>{user.email}</strong> ({user.role}).
       </p>
+      {user.role === 'employer' ? (
+        <div className="actions">
+          <Link className="button" to="/employer/jobs">
+            Manage jobs
+          </Link>
+          <Link className="button button-secondary" to="/employer/jobs/new">
+            Post a job
+          </Link>
+        </div>
+      ) : null}
     </section>
   )
 }
