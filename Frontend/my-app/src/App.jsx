@@ -6,6 +6,9 @@ import Register from './pages/Register'
 import EmployerJobs from './pages/EmployerJobs'
 import EmployerJobForm from './pages/EmployerJobForm'
 import './App.css'
+import JobSeekerProfile from './pages/JobSeekerProfile'
+
+
 
 function Navigation() {
   const { user, logout } = useAuth()
@@ -23,7 +26,9 @@ console.log(user)
           <>
             {user.role === 'employer' ? (
               <NavLink to="/employer/jobs">My jobs</NavLink>
-            ) : null}
+            ) : (
+              <NavLink to="/job-seeker/profile">My profile</NavLink>
+            )}
             <button type="button" className="nav-button" onClick={logout}>
               Log out
             </button>
@@ -37,6 +42,16 @@ console.log(user)
       </nav>
     </header>
   )
+}
+
+function JobSeekerRoute({ children }) {
+  const { user, loading } = useAuth()
+ 
+  if (loading) return <p className="status">Checking your session…</p>
+  if (!user) return <Navigate to="/login" replace />
+  if (user.role !== 'jobseeker') return <Navigate to="/" replace />
+ 
+  return children
 }
 
 function EmployerRoute({ children }) {
@@ -58,6 +73,10 @@ function AppRoutes() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route
+  path="/profile"
+  element={<JobSeekerRoute><JobSeekerProfile /></JobSeekerRoute>}
+/>
           <Route
             path="/employer/jobs"
             element={<EmployerRoute><EmployerJobs /></EmployerRoute>}

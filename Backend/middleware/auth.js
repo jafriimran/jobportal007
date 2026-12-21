@@ -23,3 +23,10 @@ export function requireEmployer(req, res, next) {
   }
   next();
 }
+
+export function requireJobSeeker(req, res, next) {
+  if (req.user?.role !== "jobseeker") {
+    return res.status(403).json({ message: "Job seekers only" });
+  }
+  next();
+}
