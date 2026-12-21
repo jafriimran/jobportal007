@@ -9,7 +9,7 @@ import './App.css'
 
 function Navigation() {
   const { user, logout } = useAuth()
-
+console.log(user)
   return (
     <header className="nav">
       <NavLink to="/" className="brand" end>
