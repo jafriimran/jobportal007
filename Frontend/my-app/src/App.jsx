@@ -5,45 +5,47 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import EmployerJobs from './pages/EmployerJobs'
 import EmployerJobForm from './pages/EmployerJobForm'
-import './App.css'
 import JobSeekerProfile from './pages/JobSeekerProfile'
-
-
-
+import CompanyProfile from './pages/CompanyProfile'
+import './App.css'
+ 
 function Navigation() {
   const { user, logout } = useAuth()
-console.log(user)
+  console.log(user)
   return (
-    <header className="nav">
-      <NavLink to="/" className="brand" end>
+<header className="nav">
+<NavLink to="/" className="brand" end>
         Proleed
-      </NavLink>
-      <nav>
-        <NavLink to="/" end>
+</NavLink>
+<nav>
+<NavLink to="/" end>
           Home
-        </NavLink>
+</NavLink>
         {user ? (
-          <>
+<>
             {user.role === 'employer' ? (
-              <NavLink to="/employer/jobs">My jobs</NavLink>
+<>
+<NavLink to="/employer/jobs">My jobs</NavLink>
+<NavLink to="/employer/company">Company profile</NavLink>
+</>
             ) : (
-              <NavLink to="/job-seeker/profile">My profile</NavLink>
+<NavLink to="/profile">My profile</NavLink>
             )}
-            <button type="button" className="nav-button" onClick={logout}>
+<button type="button" className="nav-button" onClick={logout}>
               Log out
-            </button>
-          </>
+</button>
+</>
         ) : (
-          <>
-            <NavLink to="/login">Log in</NavLink>
-            <NavLink to="/register">Register</NavLink>
-          </>
+<>
+<NavLink to="/login">Log in</NavLink>
+<NavLink to="/register">Register</NavLink>
+</>
         )}
-      </nav>
-    </header>
+</nav>
+</header>
   )
 }
-
+ 
 function JobSeekerRoute({ children }) {
   const { user, loading } = useAuth()
  
@@ -53,55 +55,59 @@ function JobSeekerRoute({ children }) {
  
   return children
 }
-
+ 
 function EmployerRoute({ children }) {
   const { user, loading } = useAuth()
-
+ 
   if (loading) return <p className="status">Checking your session…</p>
   if (!user) return <Navigate to="/login" replace />
   if (user.role !== 'employer') return <Navigate to="/" replace />
-
+ 
   return children
 }
-
+ 
 function AppRoutes() {
   return (
-    <>
-      <Navigation />
-      <main>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route
-  path="/profile"
-  element={<JobSeekerRoute><JobSeekerProfile /></JobSeekerRoute>}
-/>
-          <Route
+<>
+<Navigation />
+<main>
+<Routes>
+<Route path="/" element={<Home />} />
+<Route path="/login" element={<Login />} />
+<Route path="/register" element={<Register />} />
+<Route
+            path="/profile"
+            element={<JobSeekerRoute><JobSeekerProfile /></JobSeekerRoute>}
+          />
+<Route
             path="/employer/jobs"
             element={<EmployerRoute><EmployerJobs /></EmployerRoute>}
           />
-          <Route
+<Route
             path="/employer/jobs/new"
             element={<EmployerRoute><EmployerJobForm /></EmployerRoute>}
           />
-          <Route
+<Route
             path="/employer/jobs/:id/edit"
             element={<EmployerRoute><EmployerJobForm /></EmployerRoute>}
           />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
-    </>
+<Route
+            path="/employer/company"
+            element={<EmployerRoute><CompanyProfile /></EmployerRoute>}
+          />
+<Route path="*" element={<Navigate to="/" replace />} />
+</Routes>
+</main>
+</>
   )
 }
-
+ 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
-    </BrowserRouter>
+<BrowserRouter>
+<AuthProvider>
+<AppRoutes />
+</AuthProvider>
+</BrowserRouter>
   )
 }
