@@ -137,7 +137,42 @@ router.get("/mine", requireAuth, requireEmployer, async (req, res) => {
     sendError(res, err);
   }
 });
+function hidePoster(job) {
+  const { postedBy, ...visibleJob } = publicJob(job);
+  return visibleJob;
+}
  
+// GET /api/jobs — public list of published jobs
+router.get("/", async (req, res) => {
+  try {
+    const jobs = await Job.find({ status: "open" }).sort({ createdAt: -1 });
+    res.json({ jobs: jobs.map(hidePoster) });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+ 
+// GET /api/jobs/details/:id — public details of a published job
+router.get("/details/:id", async (req, res) => {
+  try {
+    if (!/^[a-f\d]{24}$/i.test(req.params.id)) {
+      return res.status(404).json({ message: "Job not found" });
+    }
+ 
+    const job = await Job.findOne({
+      _id: req.params.id,
+      status: "open",
+    });
+ 
+    if (!job) {
+      return res.status(404).json({ message: "Job not found" });
+    }
+ 
+    res.json({ job: hidePoster(job) });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
 // GET /api/jobs/:id — one job (owner only for now)
 router.get("/:id", requireAuth, requireEmployer, async (req, res) => {
   try {
@@ -197,3 +232,4 @@ router.delete("/:id", requireAuth, requireEmployer, async (req, res) => {
 });
  
 export default router;
+ 
