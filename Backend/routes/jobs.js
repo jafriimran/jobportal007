@@ -4,15 +4,55 @@ import { requireAuth, requireEmployer } from "../middleware/auth.js";
  
 const router = express.Router();
  
+const editableFields = [
+  "title",
+  "company",
+  "category",
+  "location",
+  "description",
+  "type",
+  "workplaceType",
+  "country",
+  "state",
+  "city",
+  "minExperience",
+  "maxExperience",
+  "salary",
+  "currency",
+  "salaryType",
+  "minSalary",
+  "maxSalary",
+  "skills",
+  "qualifications",
+  "vacancies",
+  "applicationDeadline",
+  "status",
+];
+ 
 function publicJob(job) {
   return {
     id: job._id,
     title: job.title,
     company: job.company,
+    category: job.category,
     location: job.location,
     description: job.description,
     type: job.type,
+    workplaceType: job.workplaceType,
+    country: job.country,
+    state: job.state,
+    city: job.city,
+    minExperience: job.minExperience,
+    maxExperience: job.maxExperience,
     salary: job.salary,
+    currency: job.currency,
+    salaryType: job.salaryType,
+    minSalary: job.minSalary,
+    maxSalary: job.maxSalary,
+    skills: job.skills,
+    qualifications: job.qualifications,
+    vacancies: job.vacancies,
+    applicationDeadline: job.applicationDeadline,
     status: job.status,
     postedBy: job.postedBy,
     createdAt: job.createdAt,
@@ -20,10 +60,46 @@ function publicJob(job) {
   };
 }
  
+function pickFields(body) {
+  const fields = {};
+ 
+  for (const field of editableFields) {
+    if (body[field] !== undefined) {
+      fields[field] = body[field];
+    }
+  }
+ 
+  // Empty form values should be stored as "not provided".
+  for (const field of ["minSalary", "maxSalary", "applicationDeadline"]) {
+    if (fields[field] === "") {
+      fields[field] = null;
+    }
+  }
+ 
+  for (const field of ["minExperience", "maxExperience"]) {
+    if (fields[field] === "") {
+      fields[field] = 0;
+    }
+  }
+ 
+  if (fields.vacancies === "") {
+    fields.vacancies = 1;
+  }
+ 
+  return fields;
+}
+ 
+function sendError(res, err) {
+  if (err.name === "ValidationError" || err.name === "CastError") {
+    return res.status(400).json({ message: err.message });
+  }
+  res.status(500).json({ message: err.message });
+}
+ 
 // POST /api/jobs — create a job
 router.post("/", requireAuth, requireEmployer, async (req, res) => {
   try {
-    const { title, company, location, description, type, salary, status } = req.body;
+    const { title, company, description } = req.body;
  
     if (!title || !company || !description) {
       return res.status(400).json({
@@ -31,30 +107,34 @@ router.post("/", requireAuth, requireEmployer, async (req, res) => {
       });
     }
  
+    if (req.body.skills !== undefined && !Array.isArray(req.body.skills)) {
+      return res.status(400).json({ message: "skills must be an array" });
+    }
+ 
     const job = await Job.create({
-      title,
-      company,
-      location,
-      description,
-      type,
-      salary,
-      status,
+      ...pickFields(req.body),
       postedBy: req.user.id,
     });
  
     res.status(201).json({ job: publicJob(job) });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    sendError(res, err);
   }
 });
  
 // GET /api/jobs/mine — employer's own jobs
 router.get("/mine", requireAuth, requireEmployer, async (req, res) => {
   try {
-    const jobs = await Job.find({ postedBy: req.user.id }).sort({ createdAt: -1 });
+    const filter = { postedBy: req.user.id };
+ 
+    if (req.query.status) {
+      filter.status = req.query.status;
+    }
+ 
+    const jobs = await Job.find(filter).sort({ createdAt: -1 });
     res.json({ jobs: jobs.map(publicJob) });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    sendError(res, err);
   }
 });
  
@@ -70,7 +150,7 @@ router.get("/:id", requireAuth, requireEmployer, async (req, res) => {
     }
     res.json({ job: publicJob(job) });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    sendError(res, err);
   }
 });
  
@@ -85,24 +165,20 @@ router.put("/:id", requireAuth, requireEmployer, async (req, res) => {
       return res.status(403).json({ message: "Not your job" });
     }
  
-    const { title, company, location, description, type, salary, status } = req.body;
+    if (req.body.skills !== undefined && !Array.isArray(req.body.skills)) {
+      return res.status(400).json({ message: "skills must be an array" });
+    }
  
-    if (title !== undefined) job.title = title;
-    if (company !== undefined) job.company = company;
-    if (location !== undefined) job.location = location;
-    if (description !== undefined) job.description = description;
-    if (type !== undefined) job.type = type;
-    if (salary !== undefined) job.salary = salary;
-    if (status !== undefined) job.status = status;
- 
+    job.set(pickFields(req.body));
     await job.save();
+ 
     res.json({ job: publicJob(job) });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    sendError(res, err);
   }
 });
  
-// DELETE /api/jobs/:id — optional for v1
+// DELETE /api/jobs/:id — delete the employer's own job
 router.delete("/:id", requireAuth, requireEmployer, async (req, res) => {
   try {
     const job = await Job.findById(req.params.id);
@@ -116,7 +192,7 @@ router.delete("/:id", requireAuth, requireEmployer, async (req, res) => {
     await job.deleteOne();
     res.json({ message: "Job deleted" });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    sendError(res, err);
   }
 });
  
