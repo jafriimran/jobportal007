@@ -6,6 +6,7 @@ import connectDB from "./dbconfig.js";
 import jobRoutes from "./routes/jobs.js";
 import profileRoutes from "./routes/profile.js";
 import companyRoutes from "./routes/company.js"; 
+import applicationRoutes from "./routes/applications.js";
 
 
 // this is a function returning an instance of express (to enable us to use express)
@@ -19,6 +20,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/jobs", jobRoutes);
 app.use("/api/profile", profileRoutes); 
 app.use("/api/company", companyRoutes);
+app.use("/api/applications", applicationRoutes);
+
 app.get("/",(req,res)=>{
     res.json({message:"API is running"})
 })
