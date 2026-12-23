@@ -131,6 +131,7 @@ legend {
 }
 
 input[type='text'],
+input[type='search'],
 input[type='email'],
 input[type='password'],
 select,
@@ -218,6 +219,37 @@ a:focus-visible {
   display: grid;
   gap: 12px;
   margin-top: 16px;
+}
+
+.job-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.job-results-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.clear-filters {
+  border: 0;
+  padding: 4px 0;
+  color: var(--accent);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.clear-filters:hover {
+  text-decoration: underline;
 }
 
 .job-card {
