@@ -19,6 +19,8 @@ import CompanyProfile from './pages/CompanyProfile'
 import JobList from './pages/JobList'
 
 import JobDetails from './pages/JobDetails'
+import MyApplications from './pages/MyApplications'
+import EmployerApplications from './pages/EmployerApplications'
 
 import './App.css'
  
@@ -51,7 +53,10 @@ function Navigation() {
 </>
 
             ) : (
+<>
 <NavLink to="/profile">My profile</NavLink>
+<NavLink to="/applications">Applications</NavLink>
+</>
 
             )}
 <button type="button" className="nav-button" onClick={logout}>
@@ -115,11 +120,14 @@ function AppRoutes() {
 <Route path="/login" element={<Login />} />
 <Route path="/register" element={<Register />} />
 <Route
-
             path="/profile"
 
             element={<JobSeekerRoute><JobSeekerProfile /></JobSeekerRoute>}
 
+          />
+<Route
+            path="/applications"
+            element={<JobSeekerRoute><MyApplications /></JobSeekerRoute>}
           />
 <Route
 
@@ -136,11 +144,14 @@ function AppRoutes() {
 
           />
 <Route
-
             path="/employer/jobs/:id/edit"
 
             element={<EmployerRoute><EmployerJobForm /></EmployerRoute>}
 
+          />
+<Route
+            path="/employer/jobs/:id/applications"
+            element={<EmployerRoute><EmployerApplications /></EmployerRoute>}
           />
 <Route
 

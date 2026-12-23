@@ -422,3 +422,212 @@ a:focus-visible {
     margin-bottom: 10px;
   }
 }
+
+.applications-page {
+  max-width: 860px;
+}
+
+.applications-page .page-heading h1 {
+  margin-bottom: 6px;
+}
+
+.application-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.application-card {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.application-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.application-card-heading h2 {
+  margin: 4px 0;
+}
+
+.application-card-heading h2 a {
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.application-card-heading h2 a:hover,
+.applicant-email:hover {
+  color: var(--accent);
+}
+
+.application-status {
+  flex: 0 0 auto;
+  color: #6941c6;
+  background: #f4f3ff;
+}
+
+.application-status.reviewed {
+  color: #175cd3;
+  background: #eff8ff;
+}
+
+.application-status.shortlisted,
+.application-status.hired {
+  color: #067647;
+  background: #ecfdf3;
+}
+
+.application-status.rejected {
+  color: #b42318;
+  background: #fef3f2;
+}
+
+.application-meta {
+  color: var(--text);
+  font-size: 15px;
+}
+
+.cover-letter-details {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.cover-letter-details summary {
+  width: fit-content;
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.cover-letter-details p,
+.applicant-cover-letter p {
+  margin-top: 10px;
+  white-space: pre-wrap;
+}
+
+.back-link {
+  display: inline-flex;
+  margin-bottom: 22px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--accent);
+}
+
+.applicant-heading {
+  margin-bottom: 20px;
+}
+
+.applicant-subtitle {
+  margin-top: 6px;
+}
+
+.applicant-email {
+  color: var(--accent);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.applicant-summary {
+  white-space: pre-wrap;
+}
+
+.skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill-chip {
+  border-radius: 999px;
+  padding: 5px 10px;
+  color: var(--text-h);
+  background: var(--accent-bg);
+  font-size: 13px;
+}
+
+.applicant-cover-letter {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+.applicant-cover-letter h3 {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 16px;
+}
+
+.apply-card {
+  display: grid;
+  gap: 18px;
+  margin-top: 28px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.apply-card h2 {
+  margin: 4px 0 0;
+}
+
+.apply-card a {
+  color: var(--accent);
+}
+
+.apply-form {
+  margin-top: 0;
+}
+
+.optional-label {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.apply-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.application-confirmation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.success-message {
+  color: #067647;
+}
+
+@media (max-width: 700px) {
+  .application-card-heading,
+  .application-confirmation,
+  .apply-form-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .application-card {
+    padding: 18px;
+  }
+
+  .apply-card {
+    padding: 20px;
+  }
+}

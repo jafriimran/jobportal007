@@ -40,7 +40,19 @@ export default function Home() {
             Post a job
           </Link>
         </div>
-      ) : null}
+      ) : (
+        <div className="actions">
+          <Link className="button" to="/jobs">
+            Find jobs
+          </Link>
+          <Link className="button button-secondary" to="/applications">
+            My applications
+          </Link>
+          <Link className="button button-secondary" to="/profile">
+            Complete profile
+          </Link>
+        </div>
+      )}
     </section>
   )
 }

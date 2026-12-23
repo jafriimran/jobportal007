@@ -125,6 +125,12 @@ export default function EmployerJobs() {
               >
                 Edit
               </Link>
+              <Link
+                className="button-secondary"
+                to={`/employer/jobs/${job.id}/applications`}
+              >
+                Applicants
+              </Link>
               <button
                 type="button"
                 className="button-danger"
