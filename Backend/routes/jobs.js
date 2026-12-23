@@ -3,7 +3,9 @@ import Job from "../models/job.js";
 import { requireAuth, requireEmployer } from "../middleware/auth.js";
  
 const router = express.Router();
- 
+
+class InvalidJobQueryError extends Error {}
+
 const editableFields = [
   "title",
   "company",
@@ -95,7 +97,73 @@ function sendError(res, err) {
   }
   res.status(500).json({ message: err.message });
 }
- 
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function getQueryString(query, name, maxLength = 100) {
+  const value = query[name];
+  if (value === undefined) return "";
+  if (typeof value !== "string" || value.length > maxLength) {
+    throw new InvalidJobQueryError(
+      `${name} must be a string of at most ${maxLength} characters`,
+    );
+  }
+  return value.trim();
+}
+
+function getPublicJobsFilter(query) {
+  const filter = { status: "open" };
+  const search = getQueryString(query, "search");
+  const location = getQueryString(query, "location");
+  const category = getQueryString(query, "category");
+  const type = getQueryString(query, "type");
+  const workplaceType = getQueryString(query, "workplaceType");
+
+  if (search) {
+    const searchRegex = new RegExp(escapeRegex(search), "i");
+    filter.$or = [
+      { title: searchRegex },
+      { company: searchRegex },
+      { category: searchRegex },
+      { description: searchRegex },
+      { skills: searchRegex },
+    ];
+  }
+
+  if (location) {
+    const locationRegex = new RegExp(escapeRegex(location), "i");
+    filter.$and = [
+      ...(filter.$and || []),
+      {
+        $or: [
+          { city: locationRegex },
+          { state: locationRegex },
+          { country: locationRegex },
+          { location: locationRegex },
+        ],
+      },
+    ];
+  }
+
+  if (category) filter.category = category;
+  if (type) {
+    if (!["full-time", "part-time", "contract", "internship"].includes(type)) {
+      throw new InvalidJobQueryError("type is not a supported job type");
+    }
+    filter.type = type;
+  }
+  if (workplaceType) {
+    if (!["remote", "hybrid", "on-site"].includes(workplaceType)) {
+      throw new InvalidJobQueryError("workplaceType is not supported");
+    }
+    filter.workplaceType = workplaceType;
+  }
+
+  return filter;
+}
+
 // POST /api/jobs — create a job
 router.post("/", requireAuth, requireEmployer, async (req, res) => {
   try {
@@ -145,9 +213,19 @@ function hidePoster(job) {
 // GET /api/jobs — public list of published jobs
 router.get("/", async (req, res) => {
   try {
-    const jobs = await Job.find({ status: "open" }).sort({ createdAt: -1 });
-    res.json({ jobs: jobs.map(hidePoster) });
+    const filter = getPublicJobsFilter(req.query);
+    const [jobs, categories] = await Promise.all([
+      Job.find(filter).sort({ createdAt: -1 }),
+      Job.distinct("category", { status: "open", category: { $nin: ["", null] } }),
+    ]);
+    res.json({
+      jobs: jobs.map(hidePoster),
+      categories: categories.sort((first, second) => first.localeCompare(second)),
+    });
   } catch (err) {
+    if (err instanceof InvalidJobQueryError) {
+      return res.status(400).json({ message: err.message });
+    }
     sendError(res, err);
   }
 });
