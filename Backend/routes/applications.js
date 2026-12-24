@@ -248,5 +248,50 @@ router.get(
     }
   }
 );
- 
+
+// PATCH /api/applications/:applicationId/status — update an application for an owned job
+router.patch(
+  "/:applicationId/status",
+  requireAuth,
+  requireEmployer,
+  async (req, res) => {
+    try {
+      if (!isValidId(req.params.applicationId)) {
+        return res.status(404).json({ message: "Application not found" });
+      }
+
+      const { status } = req.body || {};
+      if (
+        typeof status !== "string" ||
+        !Application.schema.path("status").enumValues.includes(status)
+      ) {
+        return res.status(400).json({
+          message: "Status must be applied, reviewed, shortlisted, rejected, or hired",
+        });
+      }
+
+      const application = await Application.findById(req.params.applicationId);
+
+      if (!application) {
+        return res.status(404).json({ message: "Application not found" });
+      }
+
+      const job = await Job.findById(application.job).select("postedBy");
+      if (!job) {
+        return res.status(404).json({ message: "Application not found" });
+      }
+      if (job.postedBy?.toString() !== req.user.id) {
+        return res.status(403).json({ message: "Not your job" });
+      }
+
+      application.status = status;
+      await application.save();
+
+      res.json({ application: publicApplication(application) });
+    } catch (err) {
+      sendError(res, err);
+    }
+  }
+);
+
 export default router;

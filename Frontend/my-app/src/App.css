@@ -537,6 +537,55 @@ a:focus-visible {
   background: #f4f3ff;
 }
 
+.application-status-control {
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.application-status-control label {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.application-status-select {
+  width: auto;
+  min-width: 140px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.application-status-select.applied {
+  color: #6941c6;
+  background: #f4f3ff;
+}
+
+.application-status-select.reviewed {
+  color: #175cd3;
+  background: #eff8ff;
+}
+
+.application-status-select.shortlisted,
+.application-status-select.hired {
+  color: #067647;
+  background: #ecfdf3;
+}
+
+.application-status-select.rejected {
+  color: #b42318;
+  background: #fef3f2;
+}
+
+.application-status-error {
+  max-width: 220px;
+  margin: 0;
+  text-align: right;
+}
+
 .application-status.reviewed {
   color: #175cd3;
   background: #eff8ff;

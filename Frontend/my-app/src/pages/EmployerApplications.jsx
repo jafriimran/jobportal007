@@ -14,6 +14,8 @@ export default function EmployerApplications() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [resumeError, setResumeError] = useState('')
+  const [updatingApplicationId, setUpdatingApplicationId] = useState('')
+  const [statusErrors, setStatusErrors] = useState({})
 
   async function downloadApplicantResume(applicant) {
     setResumeError('')
@@ -24,6 +26,27 @@ export default function EmployerApplications() {
       )
     } catch (err) {
       setResumeError(err.message)
+    }
+  }
+
+  async function updateApplicationStatus(applicationId, status) {
+    setUpdatingApplicationId(applicationId)
+    setStatusErrors((current) => ({ ...current, [applicationId]: '' }))
+
+    try {
+      const data = await apiRequest(`/api/applications/${applicationId}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      })
+      setApplications((current) =>
+        current.map((application) =>
+          application.id === applicationId ? data.application : application
+        )
+      )
+    } catch (err) {
+      setStatusErrors((current) => ({ ...current, [applicationId]: err.message }))
+    } finally {
+      setUpdatingApplicationId('')
     }
   }
 
@@ -94,9 +117,40 @@ export default function EmployerApplications() {
                           </a>
                         ) : null}
                       </div>
-                      <span className={`status-badge application-status ${application.status}`}>
-                        {application.status}
-                      </span>
+                      <div className="application-status-control">
+                        <label htmlFor={`application-status-${application.id}`}>
+                          Status
+                        </label>
+                        <select
+                          id={`application-status-${application.id}`}
+                          className={`application-status-select ${application.status}`}
+                          value={application.status}
+                          disabled={Boolean(updatingApplicationId)}
+                          aria-describedby={
+                            statusErrors[application.id]
+                              ? `application-status-error-${application.id}`
+                              : undefined
+                          }
+                          onChange={(event) =>
+                            updateApplicationStatus(application.id, event.target.value)
+                          }
+                        >
+                          <option value="applied">Applied</option>
+                          <option value="reviewed">Reviewed</option>
+                          <option value="shortlisted">Shortlisted</option>
+                          <option value="rejected">Rejected</option>
+                          <option value="hired">Hired</option>
+                        </select>
+                        {statusErrors[application.id] ? (
+                          <p
+                            className="form-error application-status-error"
+                            id={`application-status-error-${application.id}`}
+                            role="alert"
+                          >
+                            {statusErrors[application.id]}
+                          </p>
+                        ) : null}
+                      </div>
                     </div>
 
                     {applicant && (applicant.location || applicant.phone) ? (
