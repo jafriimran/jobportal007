@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { apiRequest } from '../api'
+import { apiRequest, downloadFile } from '../api'
 
 function formatDate(value) {
   if (!value) return ''
@@ -13,6 +13,19 @@ export default function EmployerApplications() {
   const [applications, setApplications] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [resumeError, setResumeError] = useState('')
+
+  async function downloadApplicantResume(applicant) {
+    setResumeError('')
+    try {
+      await downloadFile(
+        `/api/profile/resume/${applicant.id}`,
+        applicant.resume.fileName
+      )
+    } catch (err) {
+      setResumeError(err.message)
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -56,6 +69,7 @@ export default function EmployerApplications() {
               </p>
             </div>
           </div>
+          {resumeError ? <p className="form-error">{resumeError}</p> : null}
 
           {applications.length === 0 ? (
             <div className="empty-state">
@@ -99,6 +113,15 @@ export default function EmployerApplications() {
                           <span className="skill-chip" key={skill}>{skill}</span>
                         ))}
                       </div>
+                    ) : null}
+                    {applicant?.resume ? (
+                      <button
+                        className="button-secondary"
+                        type="button"
+                        onClick={() => downloadApplicantResume(applicant)}
+                      >
+                        Download resume
+                      </button>
                     ) : null}
                     {application.coverLetter ? (
                       <div className="applicant-cover-letter">

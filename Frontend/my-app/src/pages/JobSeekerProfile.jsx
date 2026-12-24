@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { apiRequest as request, downloadFile } from '../api'
  
 const emptyProfile = {
   phone: '',
@@ -18,27 +19,6 @@ const employmentTypes = [
   ['internship', 'Internship'],
 ]
  
-function getToken() {
-  return localStorage.getItem('token')
-}
- 
-async function request(path, options = {}) {
-  const response = await fetch(path, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${getToken()}`,
-      ...options.headers,
-    },
-  })
-  const data = await response.json().catch(() => ({}))
- 
-  if (!response.ok) {
-    throw new Error(data.message || 'Request failed')
-  }
-  return data
-}
- 
 function toList(value) {
   return value
     .split(',')
@@ -50,6 +30,9 @@ export default function JobSeekerProfile() {
   const [profile, setProfile] = useState(emptyProfile)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
+  const [resume, setResume] = useState(null)
+  const [resumeFile, setResumeFile] = useState(null)
+  const [uploadingResume, setUploadingResume] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
  
@@ -66,6 +49,7 @@ export default function JobSeekerProfile() {
           expectedSalary: saved.expectedSalary || '',
           employmentPreferences: saved.employmentPreferences || [],
         })
+        setResume(saved.resume || null)
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
@@ -110,7 +94,43 @@ export default function JobSeekerProfile() {
       setSubmitting(false)
     }
   }
- 
+
+  async function uploadResume(event) {
+    event.preventDefault()
+    if (!resumeFile) return
+
+    setError('')
+    setMessage('')
+    setUploadingResume(true)
+    const form = event.currentTarget
+    const formData = new FormData()
+    formData.append('resume', resumeFile)
+
+    try {
+      const data = await request('/api/profile/resume', {
+        method: 'POST',
+        body: formData,
+      })
+      setResume(data.profile.resume)
+      setResumeFile(null)
+      form.reset()
+      setMessage('Resume uploaded')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setUploadingResume(false)
+    }
+  }
+
+  async function downloadOwnResume() {
+    setError('')
+    try {
+      await downloadFile('/api/profile/resume', resume.fileName)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   if (loading) {
     return <p className="status">Loading profile…</p>
   }
@@ -124,10 +144,49 @@ export default function JobSeekerProfile() {
 </div>
 </div>
  
+      {error ? <p className="form-error">{error}</p> : null}
+      {message ? <p className="status">{message}</p> : null}
+
+      <section className="resume-section" aria-labelledby="resume-heading">
+        <h2 id="resume-heading">Resume</h2>
+        {resume ? (
+          <div className="resume-current">
+            <span>{resume.fileName}</span>
+            <button
+              className="button-secondary"
+              type="button"
+              onClick={downloadOwnResume}
+            >
+              Download
+            </button>
+          </div>
+        ) : (
+          <p className="status">No resume uploaded yet.</p>
+        )}
+        <form className="resume-form" onSubmit={uploadResume}>
+          <label>
+            Upload a resume (PDF, DOC, or DOCX; max 5 MB)
+            <input
+              type="file"
+              accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              onChange={(event) => {
+                setResumeFile(event.target.files?.[0] || null)
+                setError('')
+                setMessage('')
+              }}
+            />
+          </label>
+          <button
+            className="button"
+            type="submit"
+            disabled={!resumeFile || uploadingResume}
+          >
+            {uploadingResume ? 'Uploading…' : resume ? 'Replace resume' : 'Upload resume'}
+          </button>
+        </form>
+      </section>
+
       <form className="job-form" onSubmit={saveProfile}>
-        {error ? <p className="form-error">{error}</p> : null}
-        {message ? <p className="status">{message}</p> : null}
- 
         <div className="form-row">
 <label>
             Phone

@@ -48,6 +48,26 @@ const jobSeekerProfileSchema = new mongoose.Schema(
       enum: ["full-time", "part-time", "contract", "internship"],
       default: [],
     },
+
+    resume: {
+      fileName: {
+        type: String,
+        trim: true,
+      },
+      storageName: {
+        type: String,
+        select: false,
+      },
+      mimeType: {
+        type: String,
+      },
+      size: {
+        type: Number,
+      },
+      uploadedAt: {
+        type: Date,
+      },
+    },
   },
   { timestamps: true }
 );

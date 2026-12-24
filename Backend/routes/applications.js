@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import Application from "../models/Application.js";
 import Job from "../models/job.js";
 import User from "../models/Users.js";
-import JobSeekerProfile from "../models/jobseekerprofile.js";
+import JobSeekerProfile from "../models/JobSeekerProfile.js";
 import {
   requireAuth,
   requireJobSeeker,
@@ -232,6 +232,12 @@ router.get(
                   location: profile?.location || "",
                   skills: profile?.skills || [],
                   professionalSummary: profile?.professionalSummary || "",
+                  resume: profile?.resume?.fileName
+                    ? {
+                        fileName: profile.resume.fileName,
+                        size: profile.resume.size,
+                      }
+                    : null,
                 }
               : null,
           };
